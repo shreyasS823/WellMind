@@ -30,7 +30,7 @@ export default function LoginScreen({ navigation }) {
         JSON.stringify(response.data.user));
 
       // Go to the main app
-      navigation.replace('Home');
+      navigation.replace('Main');
 
     } catch (error) {
       const message = error.response?.data?.error
