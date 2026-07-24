@@ -41,38 +41,73 @@ export default function MoodLogScreen() {
   };
 
   const handleSubmit = async () => {
-    if (!selectedMood) {
-      Alert.alert('Required', 'Please select how you are feeling.');
-      return;
-    }
-    if (!moodScore || moodScore < 1 || moodScore > 10) {
-      Alert.alert('Required', 'Please enter a mood score between 1 and 10.');
-      return;
-    }
+  console.log("✅ Save Mood button clicked");
 
-    setLoading(true);
-    try {
-      await logMood({
-        mood_type_id:    selectedMood,
-        mood_score:      parseInt(moodScore),
-        journal_notes:   journalNotes   || null,
-        sleep_hours:     sleepHours ? parseFloat(sleepHours) : null,
-        trigger_type_id: selectedTrigger || null,
-      });
+  if (!selectedMood) {
+    Alert.alert("Required", "Please select how you are feeling.");
+    return;
+  }
 
-      Alert.alert(
-        'Mood Logged ✓',
-        'Your mood has been saved successfully.',
-        [{ text: 'OK', onPress: resetForm }]
-      );
-    } catch (error) {
-      const message = error.response?.data?.error
-        || 'Could not save mood. Please try again.';
-      Alert.alert('Error', message);
-    } finally {
-      setLoading(false);
-    }
+  if (!moodScore || Number(moodScore) < 1 || Number(moodScore) > 10) {
+    Alert.alert("Required", "Please enter a mood score between 1 and 10.");
+    return;
+  }
+
+  const payload = {
+    mood_type_id: selectedMood,
+    mood_score: Number(moodScore),
+    journal_notes: journalNotes || null,
+    sleep_hours: sleepHours ? Number(sleepHours) : null,
+    trigger_type_id: selectedTrigger || null,
   };
+
+  console.log("📤 Sending this data to backend:", payload);
+
+  setLoading(true);
+
+  try {
+    const response = await logMood(payload);
+
+    console.log("✅ Backend responded successfully");
+    console.log("Status:", response.status);
+    console.log("Response:", response.data);
+
+    Alert.alert(
+      "Mood Logged ✓",
+      "Your mood has been saved successfully.",
+      [
+        {
+          text: "OK",
+          onPress: () => {
+            console.log("🔄 Resetting form...");
+            resetForm();
+          },
+        },
+      ]
+    );
+  } catch (error) {
+    console.log("❌ Mood API Error");
+
+    if (error.response) {
+      console.log("Status:", error.response.status);
+      console.log("Response:", error.response.data);
+    } else if (error.request) {
+      console.log("No response received from backend");
+      console.log(error.request);
+    } else {
+      console.log("Error:", error.message);
+    }
+
+    Alert.alert(
+      "Error",
+      error.response?.data?.error ||
+        "Could not save mood. Please try again."
+    );
+  } finally {
+    console.log("🏁 Finished request");
+    setLoading(false);
+  }
+};
 
   return (
     <ScrollView
