@@ -41,6 +41,26 @@ export const getAverageMood = (days = 7) =>
     params: { days },
   });
 
+// ================= BEHAVIORAL =================
+
+// Computes behavioral risk for a user
+export const computeBehavioralRisk = (userId) =>
+  api.post(`/behavioral/compute/${userId}`);
+
+// ================= CONVERSATION =================
+
+// Create a new chat session
+export const startSession = () =>
+  api.post("/conversation/sessions");
+
+// Send a message
+export const sendMessage = (data) =>
+  api.post("/conversation/messages", data);
+
+// Load previous messages
+export const getSessionHistory = (sessionId) =>
+  api.get(`/conversation/sessions/${sessionId}`);
+
 // ================= EXPORT =================
 
 export default api;
