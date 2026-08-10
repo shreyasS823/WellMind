@@ -5,35 +5,76 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
 import LoginScreen    from '../screens/LoginScreen';
 import RegisterScreen from '../screens/RegisterScreen';
+import HomeScreen     from '../screens/HomeScreen';
 import MoodLogScreen  from '../screens/MoodLogScreen';
 import ChatScreen     from '../screens/ChatScreen';
 import AlertsScreen   from '../screens/AlertsScreen';
-import ContentScreen  from '../screens/ContentScreen';
+import CommunityScreen from '../screens/CommunityScreen';
+import CreateStoryScreen from '../screens/CreateStoryScreen';
 import ProfileScreen  from '../screens/ProfileScreen';
+import CheckInIntroScreen from '../screens/CheckInIntroScreen';
+import CheckInMethodScreen from '../screens/CheckInMethodScreen';
+import CameraCheckInScreen from '../screens/CameraCheckInScreen';
+import VoiceRecordingScreen from '../screens/VoiceRecordingScreen';
+import AnalyzingScreen from '../screens/AnalyzingScreen';
+import CheckInResultScreen from '../screens/CheckInResultScreen';
+import PreviewScreen from '../screens/PreviewScreen';
 
 const Stack = createStackNavigator();
 const Tab   = createBottomTabNavigator();
 
+import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 function MainTabs() {
+  const insets = useSafeAreaInsets();
+
   return (
     <Tab.Navigator
-      screenOptions={{
-        tabBarActiveTintColor:   '#007B8A',
-        tabBarInactiveTintColor: '#999',
+      screenOptions={({ route }) => ({
+        tabBarIcon: ({ focused, color, size }) => {
+          let iconName;
+
+          if (route.name === 'Home') {
+            iconName = focused ? 'home' : 'home-outline';
+          } else if (route.name === 'Chat') {
+            iconName = focused ? 'chatbubble' : 'chatbubble-outline';
+          } else if (route.name === 'Alerts') {
+            iconName = focused ? 'notifications' : 'notifications-outline';
+          } else if (route.name === 'Community') {
+            iconName = focused ? 'people' : 'people-outline';
+          } else if (route.name === 'Profile') {
+            iconName = focused ? 'person' : 'person-outline';
+          }
+
+          return <Ionicons name={iconName} size={22} color={color} />;
+        },
+        tabBarActiveTintColor: '#007B8A',
+        tabBarInactiveTintColor: '#9CA3AF',
+        tabBarItemStyle: {
+          paddingVertical: 10,
+        },
         tabBarStyle: {
           backgroundColor: '#fff',
           borderTopWidth: 1,
-          borderTopColor: '#eee',
-          paddingBottom: 5,
-          height: 60,
+          borderTopColor: '#F3F4F6',
+          height: 80 + (insets.bottom > 0 ? insets.bottom - 10 : 0),
+          paddingBottom: insets.bottom > 0 ? insets.bottom : 10,
+          paddingTop: 5,
+          elevation: 5,
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: -2 },
+          shadowOpacity: 0.05,
+          shadowRadius: 3,
         },
         headerShown: false,
-      }}
+        tabBarHideOnKeyboard: true,
+      })}
     >
       <Tab.Screen
-        name="Mood"
-        component={MoodLogScreen}
-        options={{ tabBarLabel: 'Mood' }}
+        name="Home"
+        component={HomeScreen}
+        options={{ tabBarLabel: 'Home' }}
       />
       <Tab.Screen
         name="Chat"
@@ -46,9 +87,9 @@ function MainTabs() {
         options={{ tabBarLabel: 'Alerts' }}
       />
       <Tab.Screen
-        name="Content"
-        component={ContentScreen}
-        options={{ tabBarLabel: 'Content' }}
+        name="Community"
+        component={CommunityScreen}
+        options={{ tabBarLabel: 'Community' }}
       />
       <Tab.Screen
         name="Profile"
@@ -69,6 +110,15 @@ export default function AppNavigator() {
         <Stack.Screen name="Login"    component={LoginScreen}    />
         <Stack.Screen name="Register" component={RegisterScreen} />
         <Stack.Screen name="Main"     component={MainTabs}       />
+        <Stack.Screen name="MoodLog"  component={MoodLogScreen}  />
+        <Stack.Screen name="CheckInIntro" component={CheckInIntroScreen} />
+        <Stack.Screen name="CheckInMethod" component={CheckInMethodScreen} />
+        <Stack.Screen name="CameraCheckIn" component={CameraCheckInScreen} />
+        <Stack.Screen name="VoiceRecording" component={VoiceRecordingScreen} />
+        <Stack.Screen name="Analyzing" component={AnalyzingScreen} />
+        <Stack.Screen name="CheckInResult" component={CheckInResultScreen} />
+        <Stack.Screen name="Preview" component={PreviewScreen} />
+        <Stack.Screen name="CreateStoryScreen" component={CreateStoryScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

@@ -8,7 +8,9 @@ import {
   Alert,
   ScrollView,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
+import DateTimePicker from '@react-native-community/datetimepicker';
 
 import { registerUser } from '../services/api';
 
@@ -19,14 +21,23 @@ export default function RegisterScreen({ navigation }) {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [dob, setDob] = useState('');
-  const [userTypeId, setUserTypeId] = useState(1);
+  const [dobDisplay, setDobDisplay] = useState('');
+  const [date, setDate] = useState(new Date());
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const userTypeId = 1; // Default sent to backend
   const [loading, setLoading] = useState(false);
 
-  const userTypes = [
-    { id: 1, label: 'Student' },
-    { id: 2, label: 'Elderly' },
-    { id: 3, label: 'Depression Patient' },
-  ];
+  const onChangeDate = (event, selectedDate) => {
+    setShowDatePicker(false);
+    if (selectedDate) {
+      setDate(selectedDate);
+      const dd = String(selectedDate.getDate()).padStart(2, '0');
+      const mm = String(selectedDate.getMonth() + 1).padStart(2, '0');
+      const yyyy = selectedDate.getFullYear();
+      setDobDisplay(`${dd}/${mm}/${yyyy}`);
+      setDob(`${yyyy}-${mm}-${dd}`);
+    }
+  };
 
   const handleRegister = async () => {
     if (!firstName || !lastName || !email || !password || !dob) {
@@ -37,18 +48,6 @@ export default function RegisterScreen({ navigation }) {
     setLoading(true);
 
     try {
-      // DEBUG LOG
-      console.log('========== REGISTER REQUEST ==========');
-      console.log({
-        first_name: firstName,
-        last_name: lastName,
-        email,
-        phone_number: phone,
-        password,
-        date_of_birth: dob,
-        user_type_id: userTypeId,
-      });
-
       const response = await registerUser({
         first_name: firstName,
         last_name: lastName,
@@ -58,9 +57,6 @@ export default function RegisterScreen({ navigation }) {
         date_of_birth: dob,
         user_type_id: userTypeId,
       });
-
-      console.log('========== REGISTER SUCCESS ==========');
-      console.log(response.data);
 
       Alert.alert(
         'Registered!',
@@ -73,18 +69,6 @@ export default function RegisterScreen({ navigation }) {
         ]
       );
     } catch (error) {
-      console.log('========== REGISTER ERROR ==========');
-      console.error(error);
-
-      if (error.response) {
-        console.log('Status:', error.response.status);
-        console.log('Response:', error.response.data);
-      } else if (error.request) {
-        console.log('No response received from backend.');
-      } else {
-        console.log('Error:', error.message);
-      }
-
       Alert.alert(
         'Registration Failed',
         error.response?.data?.error ||
@@ -97,84 +81,74 @@ export default function RegisterScreen({ navigation }) {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
       <Text style={styles.title}>Create Account</Text>
 
-      <TextInput
-        style={styles.input}
-        placeholder="First Name *"
-        value={firstName}
-        onChangeText={setFirstName}
-      />
+      <View style={styles.inputGroup}>
+        <TextInput
+          style={styles.input}
+          placeholder="First Name *"
+          value={firstName}
+          onChangeText={setFirstName}
+        />
+        <TextInput
+          style={styles.input}
+          placeholder="Last Name *"
+          value={lastName}
+          onChangeText={setLastName}
+        />
+        <TextInput
+          style={styles.input}
+          placeholder="Email *"
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
+        />
+        <TextInput
+          style={styles.input}
+          placeholder="Phone Number"
+          value={phone}
+          onChangeText={setPhone}
+          keyboardType="phone-pad"
+        />
 
-      <TextInput
-        style={styles.input}
-        placeholder="Last Name *"
-        value={lastName}
-        onChangeText={setLastName}
-      />
+        <TouchableOpacity 
+          style={styles.input} 
+          activeOpacity={0.7} 
+          onPress={() => setShowDatePicker(true)}
+        >
+          <Text style={dobDisplay ? styles.inputText : styles.placeholderText}>
+            {dobDisplay || "Date of Birth (DD/MM/YYYY) *"}
+          </Text>
+        </TouchableOpacity>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Email *"
-        value={email}
-        onChangeText={setEmail}
-        keyboardType="email-address"
-        autoCapitalize="none"
-      />
+        {showDatePicker && (
+          <DateTimePicker
+            value={date}
+            mode="date"
+            display="default"
+            onChange={onChangeDate}
+            maximumDate={new Date()}
+          />
+        )}
 
-      <TextInput
-        style={styles.input}
-        placeholder="Phone Number"
-        value={phone}
-        onChangeText={setPhone}
-        keyboardType="phone-pad"
-      />
-
-      <TextInput
-        style={styles.input}
-        placeholder="Date of Birth (YYYY-MM-DD) *"
-        value={dob}
-        onChangeText={setDob}
-      />
-
-      <TextInput
-        style={styles.input}
-        placeholder="Password *"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-      />
-
-      <Text style={styles.label}>I am a:</Text>
-
-      <View style={styles.row}>
-        {userTypes.map((type) => (
-          <TouchableOpacity
-            key={type.id}
-            style={[
-              styles.typeBtn,
-              userTypeId === type.id && styles.typeBtnSelected,
-            ]}
-            onPress={() => setUserTypeId(type.id)}
-          >
-            <Text
-              style={
-                userTypeId === type.id
-                  ? styles.typeTextSelected
-                  : styles.typeText
-              }
-            >
-              {type.label}
-            </Text>
-          </TouchableOpacity>
-        ))}
+        <TextInput
+          style={styles.input}
+          placeholder="Password *"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+        />
       </View>
+
+
 
       <TouchableOpacity
         style={styles.button}
         onPress={handleRegister}
         disabled={loading}
+        activeOpacity={0.8}
       >
         {loading ? (
           <ActivityIndicator color="#fff" />
@@ -183,9 +157,9 @@ export default function RegisterScreen({ navigation }) {
         )}
       </TouchableOpacity>
 
-      <TouchableOpacity onPress={() => navigation.navigate('Login')}>
+      <TouchableOpacity onPress={() => navigation.navigate('Login')} activeOpacity={0.6}>
         <Text style={styles.link}>
-          Already have an account? Login
+          Already have an account? <Text style={styles.linkBold}>Login</Text>
         </Text>
       </TouchableOpacity>
     </ScrollView>
@@ -194,84 +168,72 @@ export default function RegisterScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   container: {
-    padding: 24,
-    paddingTop: 60,
-    backgroundColor: '#fff',
+    paddingHorizontal: 24,
+    paddingVertical: 40,
+    backgroundColor: '#F7FAFC',
     flexGrow: 1,
+    justifyContent: 'center',
   },
-
   title: {
-    fontSize: 28,
-    fontWeight: 'bold',
+    fontSize: 32,
+    fontWeight: '800',
     color: '#007B8A',
-    marginBottom: 24,
+    marginBottom: 32,
     textAlign: 'center',
   },
-
-  label: {
-    fontSize: 15,
-    fontWeight: '600',
-    marginTop: 8,
-    marginBottom: 10,
-  },
-
-  input: {
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 10,
-    padding: 14,
-    fontSize: 16,
-    marginBottom: 14,
-  },
-
-  row: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginBottom: 20,
-  },
-
-  typeBtn: {
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: '#ccc',
-    marginRight: 8,
+  inputGroup: {
     marginBottom: 8,
   },
-
-  typeBtnSelected: {
-    backgroundColor: '#007B8A',
-    borderColor: '#007B8A',
+  input: {
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    borderRadius: 16,
+    paddingVertical: 16,
+    paddingHorizontal: 20,
+    fontSize: 16,
+    marginBottom: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.02,
+    shadowRadius: 4,
+    elevation: 1,
+    color: '#1A202C',
+    justifyContent: 'center',
   },
-
-  typeText: {
-    color: '#333',
-    fontSize: 14,
+  inputText: {
+    fontSize: 16,
+    color: '#1A202C',
   },
-
-  typeTextSelected: {
-    color: '#fff',
-    fontSize: 14,
+  placeholderText: {
+    fontSize: 16,
+    color: '#A0AEC0',
   },
 
   button: {
     backgroundColor: '#007B8A',
-    padding: 16,
-    borderRadius: 10,
+    paddingVertical: 18,
+    borderRadius: 16,
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: 24,
+    shadowColor: '#007B8A',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 4,
   },
-
   buttonText: {
     color: '#fff',
-    fontSize: 16,
-    fontWeight: 'bold',
+    fontSize: 18,
+    fontWeight: '700',
   },
-
   link: {
-    color: '#007B8A',
+    color: '#4A5568',
     textAlign: 'center',
-    fontSize: 14,
+    fontSize: 15,
+  },
+  linkBold: {
+    color: '#007B8A',
+    fontWeight: '700',
   },
 });

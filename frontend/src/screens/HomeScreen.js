@@ -1,10 +1,31 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet, ScrollView, StatusBar } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import DashboardHeader from '../components/DashboardHeader';
+import CheckInCard from '../components/CheckInCard';
+import QuickActionCard from '../components/QuickActionCard';
+import AIInsightCard from '../components/AIInsightCard';
+import RecentCheckInCard from '../components/RecentCheckInCard';
+import ProgressCard from '../components/ProgressCard';
 
 export default function HomeScreen() {
+  const insets = useSafeAreaInsets();
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.text}>Home Screen</Text>
+    <View style={[styles.container, { paddingTop: insets.top }]}>
+      <StatusBar barStyle="dark-content" backgroundColor="#F7FAFC" />
+      <ScrollView
+        style={styles.container}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
+        <DashboardHeader userName="Shreyas" />
+        <AIInsightCard />
+        <RecentCheckInCard />
+        <ProgressCard />
+        <CheckInCard />
+        <QuickActionCard />
+      </ScrollView>
     </View>
   );
 }
@@ -12,13 +33,9 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: '#F7FAFC',
   },
-  text: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#007B8A',
+  scrollContent: {
+    paddingBottom: 80,
   },
 });

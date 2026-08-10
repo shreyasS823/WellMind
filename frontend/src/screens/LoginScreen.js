@@ -1,15 +1,31 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity,
   StyleSheet, Alert, ActivityIndicator
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { loginUser } from '../services/api';
+import api from '../services/api';
+
+// ─── Debug: Health Check ────────────────────────────────────────────────────
+const testBackend = async () => {
+  try {
+    await api.get('/health');
+    console.log('Backend Connected');
+  } catch (err) {
+    console.log('Backend Not Reachable');
+  }
+};
 
 export default function LoginScreen({ navigation }) {
   const [email,    setEmail   ] = useState('');
   const [password, setPassword] = useState('');
   const [loading,  setLoading ] = useState(false);
+
+  // ─── Debug: Run health check on mount ────────────────────────────────────
+  useEffect(() => {
+    testBackend();
+  }, []);
 
   const handleLogin = async () => {
     // Validate fields
@@ -20,8 +36,16 @@ export default function LoginScreen({ navigation }) {
 
     setLoading(true);
     try {
+      // ─── Debug ──────────────────────────────────────────────────────────
+      console.log('========== LOGIN START ==========');
+      console.log('Email:', email);
+
       // Call the backend login API
       const response = await loginUser({ email, password });
+
+      // ─── Debug ──────────────────────────────────────────────────────────
+      console.log('========== LOGIN SUCCESS ==========');
+      console.log(response.data);
 
       // Save the token to phone storage
       await AsyncStorage.setItem('wellmind_token',
@@ -33,9 +57,18 @@ export default function LoginScreen({ navigation }) {
       navigation.replace('Main');
 
     } catch (error) {
-      const message = error.response?.data?.error
-        || 'Login failed. Please try again.';
-      Alert.alert('Login Failed', message);
+      // ─── Debug ────────────────────────────────────────────────────────────
+      console.log('========== LOGIN ERROR ==========');
+      console.log('Message:', error.message);
+      console.log('Status:', error.response?.status);
+      console.log('Response:', error.response?.data);
+      console.log('Request:', error.request);
+      console.log(error);
+
+      Alert.alert(
+        'Login Error',
+        JSON.stringify(error.response?.data || error.message)
+      );
     } finally {
       setLoading(false);
     }

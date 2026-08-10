@@ -47,6 +47,10 @@ const register = async (req, res) => {
 const login = async (req, res) => {
   const { email, password } = req.body;
 
+  // ─── Debug ──────────────────────────────────────────────────────────────
+  console.log('========== LOGIN REQUEST ==========');
+  console.log(req.body);
+
   if (!email || !password) {
     return res.status(400).json({ error: 'Email and password are required.' });
   }
@@ -56,26 +60,42 @@ const login = async (req, res) => {
       'SELECT * FROM "user" WHERE email = $1', [email]
     );
 
+    // ─── Debug ──────────────────────────────────────────────────────────
+    console.log('Users Found:', result.rows.length);
+
     if (result.rows.length === 0) {
       return res.status(401).json({ error: 'Incorrect email or password.' });
     }
 
     const user = result.rows[0];
 
+    // ─── Debug ────────────────────────────────────────────────────────────
+    console.log('User Email:', user.email);
+
     if (user.status !== 'Active') {
       return res.status(403).json({ error: 'Your account is inactive. Contact your admin.' });
     }
+
+    // ─── Debug ────────────────────────────────────────────────────────────
+    console.log('Comparing Password');
 
     const passwordMatch = await bcrypt.compare(password, user.password);
     if (!passwordMatch) {
       return res.status(401).json({ error: 'Incorrect email or password.' });
     }
 
+    // ─── Debug ────────────────────────────────────────────────────────────
+    console.log('Password Match');
+    console.log('Generating Token');
+
     const token = jwt.sign(
       { user_id: user.user_id, user_type_id: user.user_type_id },
       process.env.JWT_SECRET,
       { expiresIn: '7d' }
     );
+
+    // ─── Debug ────────────────────────────────────────────────────────────
+    console.log('Sending Success Response');
 
     res.json({
       message: 'Login successful.',
@@ -89,6 +109,10 @@ const login = async (req, res) => {
       }
     });
   } catch (err) {
+    // ─── Debug ──────────────────────────────────────────────────────────
+    console.log('========== LOGIN SERVER ERROR ==========');
+    console.error(err);
+
     res.status(500).json({ error: err.message });
   }
 };

@@ -246,6 +246,22 @@ CREATE TABLE report_export_log (
     format_used      VARCHAR(10) NOT NULL
 );
 
+-- ── Wellness Check-In (depends on user) ──────────────────────
+
+CREATE TABLE check_in (
+    id              SERIAL PRIMARY KEY,
+    user_id         INT REFERENCES "user"(user_id) ON DELETE CASCADE,
+    transcript      TEXT NOT NULL,
+    summary         TEXT NOT NULL,
+    mood            VARCHAR(50) NOT NULL,
+    stress          VARCHAR(50) NOT NULL,
+    energy          VARCHAR(50) NOT NULL,
+    confidence      VARCHAR(20) NOT NULL,
+    observations    JSONB NOT NULL DEFAULT '[]',
+    suggestions     JSONB NOT NULL DEFAULT '[]',
+    created_at      TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
 -- ============================================================
 -- SEED DATA — lookup tables
 -- ============================================================
